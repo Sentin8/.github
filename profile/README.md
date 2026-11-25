@@ -1,8 +1,8 @@
 # Sentin8 - The Enterprise Platform
 
-**Secure Post-Quantum-Safe Infrastructure Platform That Heals and Scales Itself.**
+**Open-Source Secure, Post-Quantum-Safe Enterprise Platform That Automatically Heals and Scales, Built for Regulated Industries.**
 
-[<img src="profile/img/openid-certified.png" alt="Sentin8 is OpenID Certified" width="260" />](https://sentin8.dev/certification)
+**Sentin8 is [OpenID Certified](https://sentin8.dev/certification)** - certified by the OpenID Foundation.
 
 Sentin8 is the shared infrastructure platform beneath all verticals - identity (Auth/Proxy), event transport (Bus), data storage, scheduling, workflow orchestration, admin UI rendering, and telemetry. Every vertical (bank8, bill8, hotel8, exchange8, trade8, email8) is composed entirely on these platform services; no vertical implements its own identity, events, or infrastructure.
 
