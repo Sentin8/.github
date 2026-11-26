@@ -41,7 +41,13 @@ match your operational needs.
 
 ## Platform Services
 
-Sentin8 ships as 17 independent Rust services organized in a boot-tier DAG:
+Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
+
+### Tier 0 - Supervision
+
+| Service | Domain | What it does |
+|---|---|---|
+| **Sentin8:Captain** | Process Supervisor | Health-gated tier spawning, rolling zero-downtime upgrades, the Valkey service registry that every other service resolves through |
 
 ### Tier 1 - Certificate Authority
 
@@ -69,9 +75,12 @@ Sentin8 ships as 17 independent Rust services organized in a boot-tier DAG:
 | **Sentin8:DB** | Database Platform | PostgreSQL connection pool capping, OAuth-issued workload certificates per service, schema-per-service tenant isolation (RLS) |
 | **Sentin8:Storage** | Object Storage | File/object storage for documents, attachments, statements - used by all services for non-relational data |
 | **Sentin8:Post** | Email Platform | SMTP/IMAP/POP3/SIEVE email infrastructure, message routing and delivery, mail accounts provisioned from Auth events |
+| **Sentin8:Push** | Push Delivery | Device registry, live SSE delivery, APNs/FCM provider dispatch for suspended apps, retained backlog replay - the transport is chosen per device |
 | **Sentin8:Cron** | Scheduler | Recurring job scheduling - invoice runs, statement generation, session timing, EOD processing |
 | **Sentin8:Stat** | Telemetry | Business metrics aggregation, event ingestion, observability data for dashboards and KPIs |
 | **Sentin8:Secrets** | Secret Management | Secure credential storage, secret references - never plaintext in application tables |
+| **Sentin8:Sign** | Electronic Signatures | AdES/QES signature ceremonies - session-bound signer approval, provider gateway, append-only evidence |
+| **Sentin8:AI** | AI Capabilities | Embeddings, chat, completions and document ingestion behind the same authorization pipeline as every other service |
 | **Sentin8:Func** | WASM Functions | Tenant-authored executable hooks via WASM module execution - custom logic triggered by events or schedules |
 | **Sentin8:Flow** | Workflow Engine | Multi-step workflow orchestration with retries, wait states, idempotency keys - payment flows, provisioning, subscription lifecycle |
 
@@ -124,6 +133,7 @@ All verticals depend on these platform services:
 | **Sentin8:Sys** | Organization/environment lifecycle, service enablement events | vertical ← Sys (env-init triggers) |
 | **Sentin8:App** | App store management and listing administration | vertical → App (store listings) |
 | **Sentin8:Secrets** | Secure credential/secret storage (reference-only) | vertical → Secrets (credential refs) |
+| **Sentin8:Push** | Device reachability for notifications - live stream, APNs/FCM background delivery, retained backlog replay | vertical → Push (via Post's push channel) |
 | **Sentin8:Sign** | Digital signature infrastructure | vertical → Sign (document/signing) |
 | **Sentin8:Web** | WebSocket tier for bidirectional communication | vertical ← Web (real-time endpoints) |
 
