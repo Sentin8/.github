@@ -104,7 +104,7 @@ Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
 |---|---|
 | `sentin8-flutter` | Shared Flutter package (native + web infrastructure for all apps) |
 | `sentin8-auth-ui` | Auth platform Flutter app (sign-in/consent UI) |
-| `sentin8-dash` | Admin UI rendering engine - renders vertical RFW admin pages at runtime without compile-time knowledge |
+| `sentin8-dash` | Admin UI rendering engine - renders vertical SDUI admin pages at runtime without compile-time knowledge |
 | `sentin8-site-engine` | `@sentin8/site-engine` - shared Docusaurus engine (theme, components, harvester) behind sentin8.dev + every `{vertical}.dev` |
 | `sentin8-site` | Public platform website at sentin8.dev (harvests docs from all unit repos) |
 | `sentin8-sdk` | Shared workspace: core crates + identity + TLS + Bus + Shield policy engine + shell utilities + facade crate (`sentin8`) - all verticals consume exclusively through this git pin |
