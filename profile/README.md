@@ -41,7 +41,7 @@ match your operational needs.
 
 ## Platform Services
 
-Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
+Sentin8 ships as a set of independent services organized in a boot-tier DAG:
 
 ### Tier 0 - Supervision
 
@@ -55,26 +55,22 @@ Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
 |---|---|---|
 | **Sentin8:Acme** | PKI / Certificate Authority | Root CA, workload certificate issuance, TLS cert lifecycle for all platform and vertical services |
 
-### Tier 2 - Identity & Ingress
+### Tier 2 - Identity & Domain Truth
 
 | Service | Domain | What it does |
 |---|---|---|
 | **Sentin8:Auth** | Identity Provider | JWT/M2M/ID/refresh/OIDC token issuance, JWKS authority, certificate-bound M2M, OAuth scopes, RBAC authorization (Shield engine), OIDC FAPI/SAAI suites |
+| **Sentin8:Sys** | Org/Env Lifecycle | Organization and environment creation/deletion, platform policy templates, branding, the hostname resolver every service's embedded TLS layer calls, service enablement events (`sentin8:sys:service:updated`), audit ingest (`POST /v1/audit`) |
+
+### Tier 3 - Ingress, Events & Middleware
+
+| Service | Domain | What it does |
+|---|---|---|
 | **Sentin8:Proxy** | TLS Ingress Router | L4 SNI routing → L7 TLS termination, hostname→instance resolution, per-request context injection (`X-Sentin8-*` headers) |
-
-### Tier 3 - Event Transport
-
-| Service | Domain | What it does |
-|---|---|---|
 | **Sentin8:Bus** | Event Transport | Durable Valkey Streams transport, local outbox relay, producer path (outbox → `POST /v1/produce`), consumer groups, SSE push, DLQ management |
-
-### Tier 4 - Domain Services
-
-| Service | Domain | What it does |
-|---|---|---|
-| **Sentin8:DB** | Database Platform | PostgreSQL connection pool capping, OAuth-issued workload certificates per service, schema-per-service tenant isolation (RLS) |
-| **Sentin8:Storage** | Object Storage | File/object storage for documents, attachments, statements - used by all services for non-relational data |
-| **Sentin8:Post** | Email Platform | SMTP/IMAP/POP3/SIEVE email infrastructure, message routing and delivery, mail accounts provisioned from Auth events |
+| **Sentin8:DB** | Persistence Gateway | Structured-persistence gateway: parameterized statement execution, schema and table introspection, posture checks, RLS tenant context set from the caller's token |
+| **Sentin8:Storage** | Object Storage | Per-environment buckets with env-scoped RLS, M2M-authenticated object API, time-boxed signed URLs so untrusted clients never hold platform credentials |
+| **Sentin8:Post** | Message Delivery | Durable notification inbox written in the same transaction as the domain change, hybrid LISTEN/NOTIFY + safety-poll relay, in-app channel plus Bus `notification.received` events and external gateways (email/push/SMS) |
 | **Sentin8:Push** | Push Delivery | Device registry, live SSE delivery, APNs/FCM provider dispatch for suspended apps, retained backlog replay - the transport is chosen per device |
 | **Sentin8:Cron** | Scheduler | Recurring job scheduling - invoice runs, statement generation, session timing, EOD processing |
 | **Sentin8:Stat** | Telemetry | Business metrics aggregation, event ingestion, observability data for dashboards and KPIs |
@@ -84,19 +80,18 @@ Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
 | **Sentin8:Func** | WASM Functions | Tenant-authored executable hooks via WASM module execution - custom logic triggered by events or schedules |
 | **Sentin8:Flow** | Workflow Engine | Multi-step workflow orchestration with retries, wait states, idempotency keys - payment flows, provisioning, subscription lifecycle |
 
-### Tier 5 - Organization & Lifecycle
+### Tier 4 - Platform Business Services
 
 | Service | Domain | What it does |
 |---|---|---|
-| **Sentin8:Sys** | Org/Env Lifecycle | Organization and environment creation/deletion, platform policy templates, service enablement events (`sentin8:sys:service:updated`) |
-| **Sentin8:App** | App Store | Application registry, listing management, vertical app store administration |
+| **Sentin8:App** | App Store | Application registry and app-instance lifecycle - listings with declared security roles and visibility tiers, installs into environments, DCR client provisioning, domain and role wiring, per-request runtime context |
 
-### Tier 6 - Client Infrastructure
+### Tier 5 - Client Infrastructure
 
 | Service | Domain | What it does |
 |---|---|---|
-| **Sentin8:BFF** | Proxy & Delegation Gateway | OAuth token custody server-side, proxy to downstream services (`/proxy/*`), delegation gateway for CIBA/m2m, tenant resolution, scope downscoping |
-| **Sentin8:Web** | Web Services | Bidirectional WebSocket tier - chat and real-time communication endpoints |
+| **Sentin8:BFF** | Proxy & Delegation Gateway | OAuth token custody server-side, proxy to downstream services (`/proxy/*`), three transport tiers (HTTP queries, SSE `/subscribe`, chat WebSocket `/ws`), delegation gateway for CIBA/M2M, tenant resolution, scope downscoping |
+| **Sentin8:Web** | App Host | Single-instance static host for every Flutter web app - app directories discovered at request time from `captain:app_dir:{slug}`, SPA fallback and asset streaming, bootstrap patching for in-app webviews, COOP/COEP headers for multi-threaded WASM |
 
 ## Flutter Apps & SDKs
 
@@ -105,13 +100,17 @@ Sentin8 ships as 20 independent Rust services organized in a boot-tier DAG:
 | `sentin8-flutter` | Shared Flutter package (native + web infrastructure for all apps) |
 | `sentin8-auth-ui` | Auth platform Flutter app (sign-in/consent UI) |
 | `sentin8-dash` | Admin UI rendering engine - renders vertical SDUI admin pages at runtime without compile-time knowledge |
-| `sentin8-site-engine` | `@sentin8/site-engine` - shared Docusaurus engine (theme, components, harvester) behind sentin8.dev + every `{vertical}.dev` |
+| `sentin8-site-engine` | `@sentin8/site-engine` - shared Docusaurus engine (theme, components, harvester) behind sentin8.dev and every `{vertical}.dev` |
 | `sentin8-site` | Public platform website at sentin8.dev (harvests docs from all unit repos) |
-| `sentin8-sdk` | Shared workspace: core crates + identity + TLS + Bus + Shield policy engine + shell utilities + facade crate (`sentin8`) - all verticals consume exclusively through this git pin |
+| `sentin8-sdk` | Shared workspace: core crates, identity, TLS, Bus, the Shield policy engine, shell utilities, and the facade crate (`sentin8`) - all verticals consume exclusively through this git pin |
 | `sentin8-cli` | Bootstrap CLI - database creation, vertical init, service enrollment, captain control |
 | `sentin8-captain` | Process supervisor - health-gated tier spawning, rolling upgrades, fleet management |
 | `sentin8-packaging` | Debian package split + vendored registry distribution |
-| `sentin8-e2e` | Playwright cross-service end-to-end test suites |
+| `sentin8-e2e` | Playwright cross-service end-to-end suites for the platform |
+| `sentin8-e2e-engine` | Shared end-to-end test engine behind `sentin8-e2e` and every vertical's suite |
+| `sentin8-auth-oidf` | Automation for the OpenID Foundation conformance suite against Sentin8:Auth |
+| `sentin8-console-auth` | Forward-auth front for the dev pgAdmin console - a full OIDC round trip against Sentin8:Auth, identity handed over by header |
+| `sentin8-ci` | Org-wide CI: the reusable workflow library every repo calls, plus the sync tooling that keeps them aligned |
 
 ## Vertical Dependencies
 
@@ -124,18 +123,18 @@ All verticals depend on these platform services:
 | **Sentin8:Proxy** | TLS termination, hostname→instance resolution, request context injection | vertical ← Proxy (single ingress) |
 | **Sentin8:BFF** | Client token custody, proxy, delegation gateway, tenant resolution | vertical ← BFF (user tokens proxied to services) |
 | **Sentin8:Bus** | Durable event transport, outbox relay, consumer groups, SSE push, DLQ | vertical → Bus (produce + consume events) |
-| **Sentin8:DB** | PostgreSQL connection pooling with OAuth workload certificates, RLS enforcement | vertical → DB (service-specific schemas) |
+| **Sentin8:DB** | Persistence gateway - parameterized SQL, introspection, RLS context from the caller's token | vertical → DB (schema-per-service) |
 | **Sentin8:Flow** | Multi-step workflow orchestration (retries, wait states, idempotency) | vertical → Flow (workflow execution) |
 | **Sentin8:Cron** | Recurring job scheduling (EOD, statements, invoice runs) | vertical → Cron (schedule registration) |
 | **Sentin8:Func** | Tenant-authored WASM hook execution | vertical ← Func (proxy-back handlers) |
 | **Sentin8:Storage** | Object/file storage for documents, attachments, statements | vertical → Storage (document PUT/GET) |
 | **Sentin8:Stat** | Business metrics aggregation and telemetry | vertical → Stat (event ingestion) |
-| **Sentin8:Sys** | Organization/environment lifecycle, service enablement events | vertical ← Sys (env-init triggers) |
+| **Sentin8:Sys** | Organization/environment lifecycle, hostname resolver, audit ingest, service enablement events | vertical ← Sys (env-init triggers, audit API) |
 | **Sentin8:App** | App store management and listing administration | vertical → App (store listings) |
 | **Sentin8:Secrets** | Secure credential/secret storage (reference-only) | vertical → Secrets (credential refs) |
 | **Sentin8:Push** | Device reachability for notifications - live stream, APNs/FCM background delivery, retained backlog replay | vertical → Push (via Post's push channel) |
 | **Sentin8:Sign** | Digital signature infrastructure | vertical → Sign (document/signing) |
-| **Sentin8:Web** | WebSocket tier for bidirectional communication | vertical ← Web (real-time endpoints) |
+| **Sentin8:Web** | Static host for every Flutter web app (app shell, assets, COOP/COEP) | vertical ← Web (app hosting) |
 
 ## Platform Invariants
 
