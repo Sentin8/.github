@@ -1,6 +1,6 @@
 # Sentin8 - The Enterprise Platform
 
-**Open-Source Secure, Post-Quantum-Safe Enterprise Platform That Automatically Heals and Scales, Built for Regulated Industries.**
+**Autonomous, Quantum-Safe, Ultra-Low-Latency Enterprise Core.**
 
 **Sentin8 is [OpenID Certified](https://sentin8.dev/certification)** - certified by the OpenID Foundation.
 
