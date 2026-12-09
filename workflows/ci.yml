@@ -21,4 +21,4 @@ jobs:
   ci:
     uses: Sentin8/sentin8-ci/.github/workflows/docs-group.yml@ci-v3
     with:
-      has-compose: false
+      has-compose: true

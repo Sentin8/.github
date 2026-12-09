@@ -2,11 +2,12 @@
 
 **Autonomous, Quantum-Safe, Ultra-Low-Latency Enterprise Core.**
 
-**Website: [sentin8.dev](https://sentin8.dev/)** - the platform overview, the security model, and every service reference.
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/Sentin8/sentin8/blob/main/LICENSE)
+[![Website](https://img.shields.io/badge/website-sentin8.dev-1a73e8.svg)](https://sentin8.dev)
 
 **Sentin8 is [OpenID Certified](https://sentin8.dev/certification)** - certified by the OpenID Foundation.
 
-Sentin8 is the shared infrastructure platform beneath all verticals - identity (Auth/Proxy), event transport (Bus), data storage, scheduling, workflow orchestration, admin UI rendering, and telemetry. Every vertical (bank8, bill8, hotel8, exchange8, trade8, email8) is composed entirely on these platform services; no vertical implements its own identity, events, or infrastructure.
+Sentin8 is the shared infrastructure platform beneath all verticals - identity (Auth/Proxy), event transport (Bus), data storage, scheduling, workflow orchestration, admin UI rendering, telemetry, and the AI plane (capabilities plus the in-fleet model runtime). Every vertical (bank8, bill8, hotel8, exchange8, trade8, email8) is composed entirely on these platform services; no vertical implements its own identity, events, or infrastructure.
 
 ## Infrastructure independence
 
@@ -79,6 +80,7 @@ Sentin8 ships as a set of independent services organized in a boot-tier DAG:
 | **[Sentin8:Secrets](https://github.com/Sentin8/sentin8-secrets)** | Secret Management | Secure credential storage, secret references - never plaintext in application tables |
 | **[Sentin8:Sign](https://github.com/Sentin8/sentin8-sign)** | Electronic Signatures | AdES/QES signature ceremonies - session-bound signer approval, provider gateway, append-only evidence |
 | **[Sentin8:AI](https://github.com/Sentin8/sentin8-ai)** | AI Capabilities | Embeddings, chat, completions and document ingestion behind the same authorization pipeline as every other service |
+| **[Sentin8:Infer](https://github.com/Sentin8/sentin8-infer)** | Model Runtime | The platform's own model runtime: chat completions and embeddings served in-process from operator-enrolled weights over the OpenAI-compatible wire, so an AI feature can be answered inside the deployment - no outside provider, no prompt leaving the fleet, exact token accounting, accelerator when present, CPU otherwise |
 | **[Sentin8:Func](https://github.com/Sentin8/sentin8-func)** | WASM Functions | Tenant-authored executable hooks via WASM module execution - custom logic triggered by events or schedules |
 | **[Sentin8:Flow](https://github.com/Sentin8/sentin8-flow)** | Workflow Engine | Multi-step workflow orchestration with retries, wait states, idempotency keys - payment flows, provisioning, subscription lifecycle |
 
@@ -134,6 +136,8 @@ All verticals depend on these platform services:
 | **[Sentin8:Sys](https://github.com/Sentin8/sentin8-sys)** | Organization/environment lifecycle, hostname resolver, audit ingest, service enablement events | vertical ← Sys (env-init triggers, audit API) |
 | **[Sentin8:App](https://github.com/Sentin8/sentin8-app)** | App store management and listing administration | vertical → App (store listings) |
 | **[Sentin8:Secrets](https://github.com/Sentin8/sentin8-secrets)** | Secure credential/secret storage (reference-only) | vertical → Secrets (credential refs) |
+| **[Sentin8:AI](https://github.com/Sentin8/sentin8-ai)** | The AI plane: prompts, inference, retrieval, agents, budgets, moderation, and traces | vertical → AI (AI features behind one governed surface) |
+| **[Sentin8:Infer](https://github.com/Sentin8/sentin8-infer)** | The platform's own model runtime for chat and embeddings - model execution that stays inside the deployment | vertical → AI → Infer (AI plane policy, runtime execution) |
 | **Sentin8:Push** | Device reachability for notifications - live stream, APNs/FCM background delivery, retained backlog replay | vertical → Push (via Post's push channel) |
 | **[Sentin8:Sign](https://github.com/Sentin8/sentin8-sign)** | Digital signature infrastructure | vertical → Sign (document/signing) |
 | **[Sentin8:Web](https://github.com/Sentin8/sentin8-web)** | Static host for every Flutter web app (app shell, assets, COOP/COEP) | vertical ← Web (app hosting) |
