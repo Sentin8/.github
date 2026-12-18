@@ -7,7 +7,7 @@
 
 **Sentin8 is [OpenID Certified](https://sentin8.dev/certification)** - certified by the OpenID Foundation.
 
-Sentin8 is the shared infrastructure platform beneath all verticals - identity (Auth/Proxy), event transport (Bus), data storage, scheduling, workflow orchestration, admin UI rendering, telemetry, and the AI plane (capabilities plus the in-fleet model runtime). Every vertical (bank8, bill8, hotel8, exchange8, trade8, email8) is composed entirely on these platform services; no vertical implements its own identity, events, or infrastructure.
+Sentin8 is the shared infrastructure platform beneath all verticals - identity (Auth/Proxy), event transport (Bus), data storage, scheduling, workflow orchestration, admin UI rendering, telemetry, and the AI plane (capabilities plus the in-fleet model runtime). Every vertical is composed entirely on these platform services; no vertical implements its own identity, events, or infrastructure.
 
 ## Infrastructure independence
 
