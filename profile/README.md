@@ -74,10 +74,12 @@ Sentin8 ships as a set of independent services organized in a boot-tier DAG:
 | **[Sentin8:DB](https://github.com/Sentin8/sentin8-db)** | Persistence Gateway | Structured-persistence gateway: parameterized statement execution, schema and table introspection, posture checks, RLS tenant context set from the caller's token |
 | **[Sentin8:Storage](https://github.com/Sentin8/sentin8-storage)** | Object Storage | Per-environment buckets with env-scoped RLS, M2M-authenticated object API, time-boxed signed URLs so untrusted clients never hold platform credentials |
 | **[Sentin8:Post](https://github.com/Sentin8/sentin8-post)** | Message Delivery | Durable notification inbox written in the same transaction as the domain change, hybrid LISTEN/NOTIFY + safety-poll relay, in-app channel plus Bus `notification.received` events and external gateways (email/push/SMS) |
+| **[Sentin8:SMS](https://github.com/Sentin8/sentin8-sms)** | Self-Hosted SMS | SMS delivery over GSM modems the operator owns - per-environment modem registry, durable outbound queue with retries and status-report correlation, multipart inbound reassembly, and a complete event stream |
 | **Sentin8:Push** | Push Delivery | Device registry, live SSE delivery, APNs/FCM provider dispatch for suspended apps, retained backlog replay - the transport is chosen per device |
 | **[Sentin8:Cron](https://github.com/Sentin8/sentin8-cron)** | Scheduler | Recurring job scheduling - invoice runs, statement generation, session timing, EOD processing |
 | **[Sentin8:Stat](https://github.com/Sentin8/sentin8-stat)** | Telemetry | Business metrics aggregation, event ingestion, observability data for dashboards and KPIs |
 | **[Sentin8:Secrets](https://github.com/Sentin8/sentin8-secrets)** | Secret Management | Secure credential storage, secret references - never plaintext in application tables |
+| **[Sentin8:Keys](https://github.com/Sentin8/sentin8-keys)** | Signing Keys | Protocol signing-key boundary - per-tenant keys registered by role and label, ML-DSA-65 signatures over caller-supplied canonical bytes, sealed key custody, immediate revocation |
 | **[Sentin8:Sign](https://github.com/Sentin8/sentin8-sign)** | Electronic Signatures | AdES/QES signature ceremonies - session-bound signer approval, provider gateway, append-only evidence |
 | **[Sentin8:AI](https://github.com/Sentin8/sentin8-ai)** | AI Capabilities | Embeddings, chat, completions and document ingestion behind the same authorization pipeline as every other service |
 | **[Sentin8:Infer](https://github.com/Sentin8/sentin8-infer)** | Model Runtime | The platform's own model runtime: AI inference - text generation and embeddings - served in-process from operator-enrolled weights over the OpenAI-compatible wire, so an AI feature can be answered inside the deployment. No outside provider, no prompt leaving the fleet, exact token accounting, accelerator when present, CPU otherwise |
@@ -89,6 +91,7 @@ Sentin8 ships as a set of independent services organized in a boot-tier DAG:
 | Service | Domain | What it does |
 |---|---|---|
 | **[Sentin8:App](https://github.com/Sentin8/sentin8-app)** | App Store | Application registry and app-instance lifecycle - listings with declared security roles and visibility tiers, installs into environments, DCR client provisioning, domain and role wiring, per-request runtime context |
+| **[Sentin8:Command](https://github.com/Sentin8/sentin8-command)** | Tenant Environment Command Center | Operators build, review, and change tenant environments through one client-independent chat, plan, approval, and recovery state across the enrolled owner services |
 
 ### Tier 5 - Client Infrastructure
 
@@ -136,10 +139,13 @@ All verticals depend on these platform services:
 | **[Sentin8:Sys](https://github.com/Sentin8/sentin8-sys)** | Organization/environment lifecycle, hostname resolver, audit ingest, service enablement events | vertical ← Sys (env-init triggers, audit API) |
 | **[Sentin8:App](https://github.com/Sentin8/sentin8-app)** | App store management and listing administration | vertical → App (store listings) |
 | **[Sentin8:Secrets](https://github.com/Sentin8/sentin8-secrets)** | Secure credential/secret storage (reference-only) | vertical → Secrets (credential refs) |
+| **[Sentin8:Keys](https://github.com/Sentin8/sentin8-keys)** | Protocol signing keys - ML-DSA-65 signatures over exact canonical bytes, sealed custody, immediate revocation | vertical → Keys (protocol signing) |
 | **[Sentin8:AI](https://github.com/Sentin8/sentin8-ai)** | The AI plane: prompts, inference, retrieval, agents, budgets, moderation, and traces | vertical → AI (AI features behind one governed surface) |
 | **[Sentin8:Infer](https://github.com/Sentin8/sentin8-infer)** | The platform's own model runtime - AI inference for text generation and embeddings that stays inside the deployment | vertical → AI → Infer (AI plane policy, runtime execution) |
 | **Sentin8:Push** | Device reachability for notifications - live stream, APNs/FCM background delivery, retained backlog replay | vertical → Push (via Post's push channel) |
 | **[Sentin8:Sign](https://github.com/Sentin8/sentin8-sign)** | Digital signature infrastructure | vertical → Sign (document/signing) |
+| **[Sentin8:SMS](https://github.com/Sentin8/sentin8-sms)** | Self-hosted SMS delivery over the operator's own GSM modems | vertical → SMS (via Post's SMS channel) |
+| **[Sentin8:Command](https://github.com/Sentin8/sentin8-command)** | Operator discovery, planning, approval and verification of tenant environment changes | vertical → Command (enrolled owner operations; Command calls the owner API back) |
 | **[Sentin8:Web](https://github.com/Sentin8/sentin8-web)** | Static host for every Flutter web app (app shell, assets, COOP/COEP) | vertical ← Web (app hosting) |
 
 ## Platform Invariants
